@@ -14,7 +14,7 @@ import moe.matsuri.nb4a.utils.JavaUtil;
 
 public class ConfigBean extends InternalBean {
 
-    public Integer type; // 0=config 1=outbound 2=Tsubasa (external UDP engine)
+    public Integer type; // 0=config 1=outbound 2=Tsubasa (native outbound)
     public String config;
 
     @Override
@@ -52,7 +52,7 @@ public class ConfigBean extends InternalBean {
 
     @Override
     public boolean canMapping() {
-        return isTsubasa();
+        return false;
     }
 
     public boolean isTsubasa() {

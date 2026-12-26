@@ -9,8 +9,10 @@ public class ProfileCheck {
         var shared = TsubasaProfile.Companion.parse(saved.share());
         if (!p.toJson().equals(shared.toJson()) || !p.getName().equals(shared.getName()))
             throw new AssertionError("Share round trip");
-        if (saved.engineConfig(31000, 31001).contains("password"))
-            throw new AssertionError("Password in plain config");
+        var nativeNode = TsubasaProfile.Companion.fromJson(saved.outboundJson(), saved.getName());
+        if (!nativeNode.getHost().equals(p.getHost()) || !nativeNode.getPassword().equals(p.getPassword()) ||
+            !nativeNode.getIp().equals(nativeNode.tunnelAddress()))
+            throw new AssertionError("Invalid native outbound");
     }
     public static void main(String[] args) throws Exception {
         verify("tsubasa://example%2Babc%3A%40@node.example:15300?ip=10.9.0.0%2F24&obfs=tls#Test%20US");

@@ -1,4 +1,4 @@
-# NekoBoxF Plus · Tsubasa
+# NekoBoxF Plus · Tsubasa 原生出站
 
 [增强版的导入、构建及兼容范围](TSUBASA.md) · Android arm64 · 独立包名 `com.nb4a.tsubasa`
 

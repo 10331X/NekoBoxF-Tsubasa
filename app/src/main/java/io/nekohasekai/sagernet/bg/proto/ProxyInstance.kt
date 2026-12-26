@@ -24,7 +24,7 @@ class ProxyInstance(profile: ProxyEntity, var service: BaseService.Interface? = 
         super.buildConfig()
         lastSelectorGroupId = super.config.selectorGroupId
         //
-        if (notTmp) Logs.d(config.config)
+        if (notTmp && !config.config.contains("\"tsubasa\"")) Logs.d(config.config)
         if (notTmp && BuildConfig.DEBUG && config.trafficMap.values.flatten().none { it.configBean?.isTsubasa == true }) {
             Logs.d(JavaUtil.gson.toJson(config.trafficMap))
         }

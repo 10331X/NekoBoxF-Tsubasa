@@ -23,8 +23,6 @@ import libcore.BoxInstance
 import libcore.Libcore
 import moe.matsuri.nb4a.net.LocalResolverImpl
 import java.io.File
-import io.nekohasekai.sagernet.fmt.tsubasa.asTsubasa
-import moe.matsuri.nb4a.proxy.config.ConfigBean
 
 abstract class BoxInstance(
     val profile: ProxyEntity
@@ -37,7 +35,6 @@ abstract class BoxInstance(
     val pluginConfigs = hashMapOf<Int, Pair<Int, String>>()
     val externalInstances = hashMapOf<Int, AbstractInstance>()
     open lateinit var processes: GuardedProcessPool
-    protected val tsubasaPorts = mutableListOf<Int>()
     private var cacheFiles = ArrayList<File>()
     fun isInitialized(): Boolean {
         return ::config.isInitialized && ::box.isInitialized
@@ -203,23 +200,7 @@ abstract class BoxInstance(
             }
         }
 
-        // The local UDP forwarding inbound must be ready before the handshake.
         box.start()
-        for ((chain) in config.externalIndex) {
-            for ((port, entry) in chain) {
-                val bean = entry.requireBean() as? ConfigBean ?: continue
-                if (!bean.isTsubasa) continue
-                val node = bean.asTsubasa()
-                check(bean.finalAddress == "127.0.0.1") { "Missing Tsubasa UDP mapping" }
-                val binary = File(SagerNet.application.applicationInfo.nativeLibraryDir, "libtsubasa.so")
-                check(binary.canExecute()) { "Missing Tsubasa engine (arm64-v8a)" }
-                processes.start(listOf(binary.absolutePath), mutableMapOf(
-                    "TSUBASA_PASSWORD" to node.password,
-                    "NB4A_TSUBASA_CONFIG" to node.engineConfig(port, bean.finalPort)
-                ))
-                tsubasaPorts.add(port)
-            }
-        }
     }
 
     @Suppress("EXPERIMENTAL_API_USAGE")

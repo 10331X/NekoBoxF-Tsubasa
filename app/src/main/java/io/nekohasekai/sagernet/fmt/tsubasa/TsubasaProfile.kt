@@ -58,21 +58,10 @@ class TsubasaProfile(
             "/" + ip.substringAfter('/')
     }
 
-    fun engineConfig(listenPort: Int, mappingPort: Int): String {
-        require(listenPort in 1..65535 && mappingPort in 1..65535 && listenPort != mappingPort)
-        return """
-            mode = "proxy"
-            socks-listen = "127.0.0.1:$listenPort"
-            exits = ["main=127.0.0.1:$mappingPort"]
-            paths = $paths
-            tun-addr = "${tunnelAddress()}"
-            [fec]
-            enabled = $fec
-            [obfs]
-            enabled = $tlsPrefix
-            prefix = "${if (tlsPrefix) "tls" else "none"}"
-        """.trimIndent()
-    }
+    // Keep the stored subnet intact. Pick a host only for the running outbound.
+    fun outboundJson(): String = JsonParser.parseString(toJson()).asJsonObject.apply {
+        addProperty("ip", tunnelAddress())
+    }.toString()
 
     companion object {
         const val KIND = 2

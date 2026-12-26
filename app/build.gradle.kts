@@ -29,7 +29,7 @@ android {
     }
     namespace = "io.nekohasekai.sagernet"
     packaging {
-        jniLibs.keepDebugSymbols.add("**/libtsubasa.so")
+        jniLibs.excludes.add("**/libtsubasa.so")
         jniLibs {
             useLegacyPackaging = true
         }
@@ -100,19 +100,6 @@ val buildHevTun by tasks.registering {
     }
 }
 
-val buildTsubasa by tasks.registering {
-    val scripts = rootProject.file("buildScript/tsubasa")
-    inputs.files(scripts.resolve("build.py"), scripts.resolve("main.go"))
-    outputs.file(file("src/main/jniLibs/arm64-v8a/libtsubasa.so"))
-    doLast {
-        exec {
-            val python = if (System.getProperty("os.name").startsWith("Windows")) "python" else "python3"
-            commandLine(python, scripts.resolve("build.py").absolutePath)
-        }
-    }
-}
-
 tasks.named("preBuild") {
-    dependsOn(buildTsubasa)
     dependsOn(buildHevTun)
 }

@@ -27,18 +27,7 @@ class TestInstance(profile: ProxyEntity, val link: String, private val timeout: 
                     try {
                         init()
                         launch()
-                        if (tsubasaPorts.isNotEmpty()) {
-                            // Wait for the encrypted session, not a fixed delay on a slow network.
-                            kotlinx.coroutines.withTimeout(15000L) {
-                                for (port in tsubasaPorts) {
-                                    while (runCatching {
-                                        java.net.Socket().use {
-                                            it.connect(java.net.InetSocketAddress("127.0.0.1", port), 150)
-                                        }
-                                    }.isFailure) delay(120)
-                                }
-                            }
-                        } else if (processes.processCount > 0) {
+                        if (processes.processCount > 0) {
                             // wait for plugin start
                             delay(500)
                         }
@@ -57,7 +46,7 @@ class TestInstance(profile: ProxyEntity, val link: String, private val timeout: 
 
     override suspend fun loadConfig() {
         // don't call destroyAllJsi here
-        if (BuildConfig.DEBUG) Logs.d(config.config)
+        if (BuildConfig.DEBUG && !config.config.contains("\"tsubasa\"")) Logs.d(config.config)
         box = Libcore.newSingBoxInstance(config.config, LocalResolverImpl)
     }
 
