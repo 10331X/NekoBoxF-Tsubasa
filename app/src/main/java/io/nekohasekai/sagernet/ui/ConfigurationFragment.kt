@@ -681,6 +681,10 @@ class ConfigurationFragment @JvmOverloads constructor(
                 startActivity(Intent(requireActivity(), SSHSettingsActivity::class.java))
             }
 
+            R.id.action_new_tsubasa -> {
+                startActivity(Intent(requireActivity(), io.nekohasekai.sagernet.ui.profile.TsubasaSettingsActivity::class.java))
+            }
+
             R.id.action_new_snell -> {
                 startActivity(Intent(requireActivity(), SnellSettingsActivity::class.java))
             }

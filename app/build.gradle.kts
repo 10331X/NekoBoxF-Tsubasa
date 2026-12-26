@@ -29,6 +29,7 @@ android {
     }
     namespace = "io.nekohasekai.sagernet"
     packaging {
+        jniLibs.keepDebugSymbols.add("**/libtsubasa.so")
         jniLibs {
             useLegacyPackaging = true
         }
@@ -88,7 +89,7 @@ dependencies {
 }
 
 val buildHevTun by tasks.registering {
-    val hevAbis = listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
+    val hevAbis = listOf("arm64-v8a")
     doLast {
         val missing = hevAbis.any { !file("src/main/jniLibs/$it/libhev-socks5-tunnel.so").exists() }
         if (missing || System.getenv("FORCE_HEV") == "1") {
@@ -99,6 +100,19 @@ val buildHevTun by tasks.registering {
     }
 }
 
+val buildTsubasa by tasks.registering {
+    val scripts = rootProject.file("buildScript/tsubasa")
+    inputs.files(scripts.resolve("build.py"), scripts.resolve("main.go"))
+    outputs.file(file("src/main/jniLibs/arm64-v8a/libtsubasa.so"))
+    doLast {
+        exec {
+            val python = if (System.getProperty("os.name").startsWith("Windows")) "python" else "python3"
+            commandLine(python, scripts.resolve("build.py").absolutePath)
+        }
+    }
+}
+
 tasks.named("preBuild") {
+    dependsOn(buildTsubasa)
     dependsOn(buildHevTun)
 }

@@ -1,3 +1,5 @@
+-keep class go.** { *; }
+-keep class libcore.** { *; }
 -repackageclasses ''
 -allowaccessmodification
 

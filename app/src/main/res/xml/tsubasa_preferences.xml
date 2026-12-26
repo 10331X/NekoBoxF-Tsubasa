@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto">
+    <EditTextPreference app:icon="@drawable/ic_social_emoji_symbols" app:key="profileName"
+        app:title="@string/profile_name" app:useSimpleSummaryProvider="true" />
+    <PreferenceCategory app:title="@string/proxy_cat">
+        <EditTextPreference app:icon="@drawable/ic_hardware_router" app:key="serverAddress"
+            app:title="@string/server_address" app:useSimpleSummaryProvider="true" />
+        <EditTextPreference app:icon="@drawable/ic_maps_directions_boat" app:key="serverPort"
+            app:title="@string/server_port" app:useSimpleSummaryProvider="true" />
+        <EditTextPreference app:dialogLayout="@layout/layout_password_dialog" app:icon="@drawable/ic_settings_password"
+            app:key="serverPassword" app:title="@string/password" />
+    </PreferenceCategory>
+    <PreferenceCategory app:title="Tsubasa · UDP">
+        <EditTextPreference app:key="tsubasaIp" app:title="@string/tsubasa_ip"
+            app:dialogMessage="@string/tsubasa_network_help" app:useSimpleSummaryProvider="true" />
+        <EditTextPreference app:key="tsubasaPaths" app:title="@string/tsubasa_paths" app:useSimpleSummaryProvider="true" />
+        <SwitchPreferenceCompat app:key="tsubasaFec" app:title="@string/tsubasa_fec" />
+        <SwitchPreferenceCompat app:key="tsubasaTls" app:title="@string/tsubasa_obfs" />
+    </PreferenceCategory>
+</PreferenceScreen>

@@ -1,0 +1,8 @@
+<resources>
+    <string name="tsubasa_ip">Tunnel IPv4 address or network</string>
+    <string name="tsubasa_network_help">Use the CIDR from the server link. A network address picks a new device address for each connection.</string>
+    <string name="tsubasa_paths">UDP paths (1–16)</string>
+    <string name="tsubasa_fec">Forward error correction (FEC)</string>
+    <string name="tsubasa_obfs">Obfs · TLS prefix</string>
+    <string name="tsubasa_invalid">Check the server, port, password, IPv4 CIDR and path count (1–16).</string>
+</resources>

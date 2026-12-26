@@ -43,6 +43,8 @@ import moe.matsuri.nb4a.proxy.anytls.AnyTLSBean
 import moe.matsuri.nb4a.proxy.anytls.AnyTLSSettingsActivity
 import moe.matsuri.nb4a.proxy.anytls.toUri
 import moe.matsuri.nb4a.proxy.config.ConfigBean
+import io.nekohasekai.sagernet.fmt.tsubasa.asTsubasa
+import io.nekohasekai.sagernet.ui.profile.TsubasaSettingsActivity
 import moe.matsuri.nb4a.proxy.config.ConfigSettingActivity
 import moe.matsuri.nb4a.proxy.neko.*
 import moe.matsuri.nb4a.proxy.shadowtls.ShadowTLSSettingsActivity
@@ -262,13 +264,14 @@ data class ProxyEntity(
             is WireGuardBean -> false
             is ShadowTLSBean -> false
             is NekoBean -> false
-            is ConfigBean -> false
+            is ConfigBean -> configBean?.isTsubasa == true
             else -> true
         }
     }
 
     fun toStdLink(compact: Boolean = false): String = with(requireBean()) {
         when (this) {
+            is ConfigBean -> if (isTsubasa) asTsubasa().share() else toUniversalLink()
             is SOCKSBean -> toUri()
             is HttpBean -> toUri()
             is ShadowsocksBean -> toUri()
@@ -288,6 +291,7 @@ data class ProxyEntity(
     }
 
     fun exportConfig(): Pair<String, String> {
+        if (configBean?.isTsubasa == true) return toStdLink() to "tsubasa.txt"
         var name = "${requireBean().displayName()}.json"
 
         return with(requireBean()) {
@@ -330,6 +334,7 @@ data class ProxyEntity(
 
     fun needExternal(): Boolean {
         return when (type) {
+            TYPE_CONFIG -> configBean?.isTsubasa == true
             TYPE_TROJAN_GO -> true
             TYPE_MIERU -> true
             TYPE_NAIVE -> true
@@ -564,7 +569,8 @@ data class ProxyEntity(
                 TYPE_SHADOWTLS -> ShadowTLSSettingsActivity::class.java
                 TYPE_ANYTLS -> AnyTLSSettingsActivity::class.java
                 TYPE_CHAIN -> ChainSettingsActivity::class.java
-                TYPE_CONFIG -> ConfigSettingActivity::class.java
+                TYPE_CONFIG -> if (configBean?.isTsubasa == true) TsubasaSettingsActivity::class.java
+                    else ConfigSettingActivity::class.java
                 TYPE_SNELL -> SnellSettingsActivity::class.java
                 else -> throw IllegalArgumentException()
             }

@@ -25,7 +25,9 @@ class ProxyInstance(profile: ProxyEntity, var service: BaseService.Interface? = 
         lastSelectorGroupId = super.config.selectorGroupId
         //
         if (notTmp) Logs.d(config.config)
-        if (notTmp && BuildConfig.DEBUG) Logs.d(JavaUtil.gson.toJson(config.trafficMap))
+        if (notTmp && BuildConfig.DEBUG && config.trafficMap.values.flatten().none { it.configBean?.isTsubasa == true }) {
+            Logs.d(JavaUtil.gson.toJson(config.trafficMap))
+        }
     }
 
     // only use this in temporary instance

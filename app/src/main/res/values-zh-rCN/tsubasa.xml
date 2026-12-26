@@ -1,0 +1,8 @@
+<resources>
+    <string name="tsubasa_ip">隧道 IPv4 地址或网段</string>
+    <string name="tsubasa_network_help">填写服务端链接中的 CIDR。使用网段时，每次连接自动选取设备地址。</string>
+    <string name="tsubasa_paths">UDP 路径数（1–16）</string>
+    <string name="tsubasa_fec">前向纠错（FEC）</string>
+    <string name="tsubasa_obfs">混淆 · TLS 前缀</string>
+    <string name="tsubasa_invalid">请检查服务器、端口、密码、IPv4 网段和路径数（1–16）。</string>
+</resources>

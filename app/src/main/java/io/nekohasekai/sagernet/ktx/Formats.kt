@@ -1,6 +1,8 @@
 package io.nekohasekai.sagernet.ktx
 
 import com.google.gson.JsonParser
+import io.nekohasekai.sagernet.fmt.tsubasa.TsubasaProfile
+import io.nekohasekai.sagernet.fmt.tsubasa.asConfigBean
 import io.nekohasekai.sagernet.fmt.AbstractBean
 import io.nekohasekai.sagernet.fmt.Serializable
 import io.nekohasekai.sagernet.fmt.http.parseHttp
@@ -123,7 +125,12 @@ suspend fun parseProxies(text: String): List<AbstractBean> {
             throw SubscriptionFoundException(this)
         }
 
-        if (startsWith("sn://")) {
+        if (startsWith("tsubasa://", ignoreCase = true)) {
+            // A URI contains credentials. Never forward it to the logger.
+            runCatching { TsubasaProfile.parse(this).asConfigBean() }
+                .onSuccess { entities.add(it) }
+                .onFailure { Logs.w("Unsupported or invalid Tsubasa link") }
+        } else if (startsWith("sn://")) {
             Logs.d("Try parse universal link: $this")
             runCatching {
                 entities.add(parseUniversal(this))

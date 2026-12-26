@@ -531,7 +531,7 @@ fun buildConfig(
                 if (bean.canMapping() && proxyEntity.needExternal()) {
                     // With ss protect, don't use mapping
                     var needExternal = true
-                    if (index == profileList.lastIndex) {
+                    if (index == profileList.lastIndex && !(bean is ConfigBean && bean.isTsubasa)) {
                         val pluginId = when (bean) {
                             is HysteriaBean -> if (bean.protocolVersion == 1) "hysteria-plugin" else "hysteria2-plugin"
                             else -> ""
