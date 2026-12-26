@@ -14,8 +14,9 @@ if [ -z "$GOPATH" ]; then
   GOPATH=$(go env GOPATH)
 fi
 
+# Go 1.27 needs the x/net HTTP/2 implementation for the pinned V2Ray transports.
 export GOBIND=gobind-matsuri
-"$GOPATH"/bin/gomobile-matsuri bind -v -androidapi 21 -cache "$(realpath $BUILD)" -trimpath -ldflags='-s -w' -tags='with_conntrack,with_gvisor,with_quic,with_wireguard,with_utls,with_clash_api' . || exit 1
+"$GOPATH"/bin/gomobile-matsuri bind -v -androidapi 21 -cache "$(realpath $BUILD)" -trimpath -ldflags='-s -w -extldflags=-Wl,--no-undefined' -tags='with_conntrack,with_gvisor,with_quic,with_wireguard,with_utls,with_clash_api,http2legacy' . || exit 1
 rm -r libcore-sources.jar
 
 proj=../app/libs

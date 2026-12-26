@@ -2,7 +2,7 @@
 
 本分支基于 starifly/NekoBoxForAndroid 的 1.4.2-rev-24，包名为 `com.nb4a.tsubasa`，供个人非商业测试。应用使用独立的数据目录和签名。安装时可保留原版，两者的节点和订阅不会自动同步。切换客户端时先断开原有 VPN。
 
-原生测试版为 `1.4.2-rev-24-tsubasa.native.2`，与第一版 Plus 使用同一包名。使用相同签名时可直接升级。升级前建议备份配置，保管好备份中的密码。第一版保留在 `feature/tsubasa` 分支。
+原生测试版为 `1.4.2-rev-24-tsubasa.native.3`，与第一版 Plus 使用同一包名。使用相同签名时可直接升级。升级前建议备份配置，保管好备份中的密码。第一版保留在 `feature/tsubasa` 分支。
 
 ## 导入和使用
 
@@ -34,9 +34,20 @@ tsubasa://example%2Bdemo@node.example:15300?ip=10.9.0.0%2F24&obfs=tls#Sample
 nkmr_minify=0 ./gradlew :app:assembleOssRelease
 ```
 
-本次 Windows ARM64 目标构建使用 MatsuriDayo/gomobile 的 gobind 生成 Java 和 Go 绑定。Go 以 Android arm64、API 21、CGO、`-buildmode=c-shared` 和 `libcore/build.sh` 的六个标签构建 libgojni.so。HEV 和规则资源沿用上游同版 arm64 APK，原 APK 的 SHA-256 为 `339275abdffcdbd677867b8b7d3149881b204b3f9af67beb2d2dac854d4324bf`。Gradle 以 `nkmr_minify=0` 构建，签名在本机单独完成。
+本次 Windows ARM64 目标构建使用 MatsuriDayo/gomobile 的 gobind 生成 Java 和 Go 绑定。Go 以 Android arm64、API 21、CGO、`-buildmode=c-shared` 和 `libcore/build.sh` 的七个标签构建 libgojni.so。HEV 和规则资源沿用上游同版 arm64 APK，原 APK 的 SHA-256 为 `339275abdffcdbd677867b8b7d3149881b204b3f9af67beb2d2dac854d4324bf`。Gradle 以 `nkmr_minify=0` 构建，签名在本机单独完成。
 
 `outbound_test.go` 通过本机回环上的 Tsubasa 服务测试配置解码、握手、平台保护回调、TCP 和 UDP 收发、切换网络后的会话重建与取消连接。`buildScript/tsubasa/ProfileCheck.java` 检查导入、分享、运行配置及地址选择。实际 Android VPN、切网、分应用规则、扫码和后台恢复仍需实机验证。
+
+### 启动检查
+
+Go 1.27 与当前锁定的 sing-box 搭配构建时需要 `http2legacy`，否则 V2Ray HTTP 和 XHTTP 使用的连接池函数可能无法解析，致使 Android 在启动时加载 libgojni.so 失败。构建时加入链接器参数 `-Wl,--no-undefined`，并对最终签名 APK 运行以下检查。
+
+```sh
+python buildScript/tsubasa/check_native.py --nm /path/to/llvm-nm /path/to/plus.apk
+python buildScript/tsubasa/smoke_android.py --serial emulator-5582 /path/to/plus.apk
+```
+
+第二项需要提前启动支持 arm64-v8a 的专用 Android 模拟器并指定其序列号。它会在模拟器上覆盖安装 Plus、冷启动并检查主界面是否保持前台。此测试不连接 VPN，不读取手机数据。
 
 ## 许可
 
